@@ -1,45 +1,81 @@
 # IoT API - Proyecto Final Backend Java Developer
 
-Este proyecto corresponde al desarrollo de una API REST para la recolección, almacenamiento y consulta de datos provenientes de dispositivos IoT (ESP32 y Zigbee) en un entorno minero. La solución fue implementada usando **Java + Spring Boot**, con seguridad basada en **Spring Security (Basic Auth)**, documentación con **Swagger**, base de datos en **PostgreSQL**, y desplegada en **AWS EC2**.
+API REST para la recolección, almacenamiento y consulta de datos provenientes de dispositivos IoT (ESP32 y Zigbee) en un entorno minero. Desarrollada con **Java + Spring Boot**, seguridad con **Spring Security (Basic Auth)**, documentación con **Swagger**, y base de datos **PostgreSQL**.
+
+> 🐳 El proyecto está containerizado con Docker: se levanta con un solo comando, sin necesidad de instalar PostgreSQL ni configurar nada manualmente.
+
+---
 
 ## Objetivo del Proyecto
 
-Construir una API robusta, segura y escalable, capaz de recibir datos desde sensores IoT (vía HTTP y MQTT), almacenarlos, y permitir su posterior consulta y filtrado.
+Construir una API robusta y segura, capaz de recibir datos desde sensores IoT (vía HTTP, y opcionalmente Kafka), almacenarlos, y permitir su posterior consulta y filtrado por compañía, ubicación y sensor.
 
 ---
 
 ## Tecnologías Utilizadas
 
-- Java 17
-- Spring Boot
+- Java 21
+- Spring Boot 3.4
 - Spring Security (Basic Auth)
-- PostgreSQL
-- Swagger (Springdoc)
-- AWS EC2
+- Spring Data JPA
+- PostgreSQL 16
+- Swagger / Springdoc OpenAPI
+- Docker & Docker Compose
 - Maven
+
+---
+
+## Cómo ejecutar el proyecto (Docker)
+
+### Requisitos previos
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado y corriendo.
+
+### Pasos
+
+1. Clona el repositorio y entra a la carpeta del proyecto:
+   ```bash
+   git clone https://github.com/fabyDiaz/Proyecto-final-e1.git
+   cd Proyecto-final-e1
+   ```
+
+2. Copia el archivo de variables de entorno de ejemplo y ajústalo si quieres:
+   ```bash
+   cp .env.example .env
+   ```
+   Los valores por defecto ya funcionan para levantar el proyecto localmente sin cambiar nada.
+
+3. Levanta todo con un solo comando:
+   ```bash
+   docker compose up --build
+   ```
+   Esto construye la imagen de la app, levanta PostgreSQL, crea las tablas, y siembra datos de prueba automáticamente (compañía, ubicación y sensor demo).
+
+4. Verifica que todo esté arriba revisando en los logs de la terminal que aparezcan las líneas:
+   ```
+   Usuario administrador creado con éxito.
+   === DATOS DEMO CREADOS ===
+   Company API Key: ...
+   Sensor API Key: ...
+   ```
+
+5. Listo. La API queda disponible en:
+    - **Swagger UI**: http://localhost:8081/swagger-ui.html
+    - **API base**: http://localhost:8081/api/v1/
+
+Para detener todo: `Ctrl + C` en la terminal, o `docker compose down` desde otra terminal. Los datos quedan persistidos en un volumen de Docker entre reinicios; si quieres partir desde cero, usa `docker compose down -v`.
 
 ---
 
 ## Seguridad
 
-- La API utiliza **autenticación básica (Basic Auth)**.
-- Solo existe **un usuario administrador**, quien puede:
-    - Crear, editar y eliminar compañías, ubicaciones, sensores y datos.
-- Las operaciones de lectura (GET) son públicas siempre y cuando se incluya el `company_api_key` o `sensor_api_key` correspondiente.
+- La API usa **autenticación básica (Basic Auth)**.
+- Existe un usuario administrador único, creado automáticamente al levantar el proyecto (usuario/clave configurables vía variables de entorno `ADMIN_USERNAME` / `ADMIN_PASSWORD`, con valores demo por defecto — ver `.env.example`). El admin puede crear, editar y eliminar compañías, ubicaciones, sensores y datos.
+- Las operaciones de lectura (GET) son públicas.
+- Las escrituras de datos de sensores (POST a `/sensor_data`) requieren incluir el `company_api_key` correspondiente, generado automáticamente para la compañía demo (visible en los logs al levantar el proyecto).
 
----
-
-## URLs Importantes
-
-- **API Base**: [http://iot-api.fabydev.cl/api/v1/](http://iot-api.fabydev.cl/api/v1/)
-- **Documentación Swagger**: [http://iot-api.fabydev.cl/swagger-ui/index.html](http://iot-api.fabydev.cl/swagger-ui/index.html)
-- **Informe Técnico**: [https://drive.google.com/file/d/1n7LQOSlvzCzS6xLwMkueKtIM1VBGkZWs/view?usp=sharing](https://drive.google.com/file/d/1n7LQOSlvzCzS6xLwMkueKtIM1VBGkZWs/view?usp=sharing)
-- **Kafka consumer**: [https://github.com/fabyDiaz/kafka-proyecto-final-tf/tree/master/Kafka-consumer/Kafka-consumer](https://github.com/fabyDiaz/kafka-proyecto-final-tf/tree/master/Kafka-consumer/Kafka-consumer)
 ---
 
 ## Estructura de Datos
-
-El sistema considera las siguientes entidades:
 
 - **Admin**: usuario autenticado vía Basic Auth.
 - **Company**: representa una empresa minera. Tiene un `company_api_key`.
@@ -48,5 +84,22 @@ El sistema considera las siguientes entidades:
 - **Sensor Data**: mediciones enviadas por los sensores en formato JSON.
 
 ## Arquitectura del proyecto
+
 <img src="assets/arquiecturasistemaiot.drawio.png" alt="Arquitectura" width="600">
 
+---
+
+## Pipeline IoT completo (Kafka) — opcional
+
+Además de esta API, el proyecto contempla un pipeline de simulación de sensores vía Kafka, en repos separados:
+
+- [Kafka Consumer](https://github.com/fabyDiaz/kafka-proyecto-final-tf/tree/consumer-refresh)
+- Kafka Producer (simulador de sensores, envía datos cada 30s)
+
+> ⚠️ **Nota**: estos componentes están en desarrollo activo y aún no están 100% sincronizados con la API principal (puertos y API key deben alinearse manualmente por ahora). Para probar la API principal por sí sola, no son necesarios — el flujo de Docker de arriba es autosuficiente.
+
+---
+
+## Documentación adicional
+
+- **Informe Técnico**: [Ver documento](https://drive.google.com/file/d/1n7LQOSlvzCzS6xLwMkueKtIM1VBGkZWs/view?usp=sharing)
