@@ -10,5 +10,6 @@ import java.util.Optional;
 public interface CompanyRepository extends JpaRepository<Company, Integer> {
     Optional<Company> findByCompanyApiKey(String apiKey);
     Company findByCompanyName(String companyName);
+    boolean existsByCompanyName(String companyName);
 }
 

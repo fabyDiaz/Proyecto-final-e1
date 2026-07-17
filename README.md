@@ -2,13 +2,13 @@
 
 Este proyecto corresponde al desarrollo de una API REST para la recolección, almacenamiento y consulta de datos provenientes de dispositivos IoT (ESP32 y Zigbee) en un entorno minero. La solución fue implementada usando **Java + Spring Boot**, con seguridad basada en **Spring Security (Basic Auth)**, documentación con **Swagger**, base de datos en **PostgreSQL**, y desplegada en **AWS EC2**.
 
-## 🧠 Objetivo del Proyecto
+## Objetivo del Proyecto
 
 Construir una API robusta, segura y escalable, capaz de recibir datos desde sensores IoT (vía HTTP y MQTT), almacenarlos, y permitir su posterior consulta y filtrado.
 
 ---
 
-## 🚀 Tecnologías Utilizadas
+## Tecnologías Utilizadas
 
 - Java 17
 - Spring Boot
@@ -20,7 +20,7 @@ Construir una API robusta, segura y escalable, capaz de recibir datos desde sens
 
 ---
 
-## 🔐 Seguridad
+## Seguridad
 
 - La API utiliza **autenticación básica (Basic Auth)**.
 - Solo existe **un usuario administrador**, quien puede:
@@ -29,7 +29,7 @@ Construir una API robusta, segura y escalable, capaz de recibir datos desde sens
 
 ---
 
-## 🌐 URLs Importantes
+## URLs Importantes
 
 - **API Base**: [http://iot-api.fabydev.cl/api/v1/](http://iot-api.fabydev.cl/api/v1/)
 - **Documentación Swagger**: [http://iot-api.fabydev.cl/swagger-ui/index.html](http://iot-api.fabydev.cl/swagger-ui/index.html)
@@ -37,7 +37,7 @@ Construir una API robusta, segura y escalable, capaz de recibir datos desde sens
 - **Kafka consumer**: [https://github.com/fabyDiaz/kafka-proyecto-final-tf/tree/master/Kafka-consumer/Kafka-consumer](https://github.com/fabyDiaz/kafka-proyecto-final-tf/tree/master/Kafka-consumer/Kafka-consumer)
 ---
 
-## 🧱 Estructura de Datos
+## Estructura de Datos
 
 El sistema considera las siguientes entidades:
 
@@ -47,6 +47,6 @@ El sistema considera las siguientes entidades:
 - **Sensor**: contiene metainformación del sensor y una `sensor_api_key`.
 - **Sensor Data**: mediciones enviadas por los sensores en formato JSON.
 
-## 🧩 Arquitectura del proyecto
+## Arquitectura del proyecto
 <img src="assets/arquiecturasistemaiot.drawio.png" alt="Arquitectura" width="600">
 
